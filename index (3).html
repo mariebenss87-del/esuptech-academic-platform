@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Suptech | Plateforme Académique</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Nunito', sans-serif; transition: background 0.5s ease; }
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none; }
+    
+    .bg-suptech-blue { background-color: #3b7697; } 
+    .text-suptech-blue { color: #3b7697; }
+    .bg-suptech-teal { background-color: #7cc7c9; } 
+    .border-suptech-teal { border-color: #7cc7c9; }
+    
+    .category-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .category-btn:hover { transform: scale(1.02); filter: brightness(1.05); }
+
+    .logo-blend { mix-blend-mode: multiply; }
+    
+    .timer-display {
+      font-size: 4rem;
+      font-weight: 900;
+      text-align: center;
+      color: #3b7697;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .quiz-option {
+      padding: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .quiz-option:hover {
+      border-color: #7cc7c9;
+      background-color: #f0fffe;
+    }
+    
+    .quiz-option.selected {
+      border-color: #7cc7c9;
+      background-color: #7cc7c9;
+      color: white;
+    }
+    
+    .quiz-option.correct {
+      border-color: #10b981;
+      background-color: #d1fae5;
+    }
+    
+    .quiz-option.incorrect {
+      border-color: #ef4444;
+      background-color: #fee2e2;
+    }
+    
+    .todo-item {
+      padding: 1rem;
+      background: white;
+      border-left: 4px solid #7cc7c9;
+      border-radius: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    
+    .todo-item.completed {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    
+    .resource-card {
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 2px solid #e2e8f0;
+      border-radius: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .resource-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(59, 118, 151, 0.1);
+      border-color: #7cc7c9;
+    }
+
+    input, select, textarea {
+      box-sizing: border-box;
+    }
+
+    /* Chat widget styling */
+    #chatbot-widget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .chat-widget-panel {
+      width: 350px;
+      height: 500px;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      transform: translateY(20px) scale(0.96);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.32s ease, opacity 0.32s ease, visibility 0.32s ease;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .chat-widget-panel.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .chat-widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: linear-gradient(135deg, #33658a, #3b7697);
+      color: #fff;
+    }
+
+    .chat-widget-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin-bottom: 4px;
+    }
+
+    .chat-widget-subtitle {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .chat-widget-close {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+    }
+
+    .chat-widget-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .chat-widget-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      min-height: 0;
+      background: #f8fafc;
+    }
+
+    .chat-toggle-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #3b7697, #227c9d);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 18px 40px rgba(59, 118, 151, 0.25);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .chat-toggle-btn:hover,
+    .chat-toggle-btn.active {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 42px rgba(59, 118, 151, 0.32);
+      background: linear-gradient(135deg, #2a5e74, #3b7697);
+    }
+
+    @media (max-width: 640px) {
+      #chatbot-widget {
+        right: 16px;
+        bottom: 16px;
+        align-items: flex-end;
+      }
+
+      .chat-widget-panel {
+        width: min(92vw, 350px);
+        height: min(72vh, 500px);
+      }
+    }
+  </style>
+</head>
+<body class="h-full bg-slate-100">
+
+  <!-- AUTH CONTAINER -->
+  <div id="auth-container" class="w-full min-h-screen bg-slate-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 animate-fade-in">
+      
+      <div class="p-8 md:p-12 bg-slate-50 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-slate-100">
+        <div class="w-full max-w-[240px] md:max-w-[320px] mb-6 md:mb-8">
+          <div class="text-6xl font-black text-suptech-blue mb-4">📚</div>
+          <h1 class="text-2xl font-black text-suptech-blue mb-2">E-Suptech</h1>
+        </div>
+        <p class="text-slate-500 text-base md:text-lg max-w-xs mx-auto italic leading-relaxed">
+          Le lieu pour partager et découvrir des ressources académiques — simple, ouvert et collaboratif.
+        </p>
+      </div>
+
+      <div class="p-8 md:p-12 flex flex-col justify-center">
+        <!-- INITIAL CHOICE -->
+        <div id="step-category">
+          <h2 class="text-3xl font-extrabold text-suptech-blue mb-8">Bienvenue</h2>
+          <div class="space-y-5">
+            <button id="btn-teacher" class="category-btn w-full flex items-center gap-6 p-6 rounded-3xl bg-suptech-blue text-white shadow-xl shadow-blue-900/10 hover:shadow-2xl">
+              <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-3xl">🏛️</div>
+              <div class="text-left"><span class="block text-xl font-bold">Enseignant</span><span class="text-blue-100/70 text-sm">Gérer vos classes</span></div>
+            </button>
+            <button id="btn-student" class="category-btn w-full flex items-center gap-6 p-6 rounded-3xl bg-suptech-teal text-white shadow-xl shadow-teal-900/10 hover:shadow-2xl">
+              <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-3xl">🎓</div>
+              <div class="text-left"><span class="block text-xl font-bold">Étudiant</span><span class="text-emerald-50 text-sm">Accéder aux cours</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TEACHER REGISTRATION -->
+        <div id="step-teacher-register" class="hidden">
+          <button onclick="showStep('step-category')" class="text-suptech-blue font-bold text-sm mb-6 flex items-center gap-2 hover:underline">← Retour</button>
+          <h2 class="text-2xl font-bold text-slate-800 mb-6">Créer un compte Enseignant</h2>
+          <form id="teacher-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <input type="text" id="teacher-firstname" name="firstname" required placeholder="Prénom" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+              <input type="text" id="teacher-lastname" name="lastname" required placeholder="Nom" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            </div>
+            <input type="email" id="teacher-email" name="email" required placeholder="Email institutionnel" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            <input type="password" id="teacher-password" name="password" required placeholder="Mot de passe" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            <input type="password" id="teacher-password-confirm" name="password-confirm" required placeholder="Confirmer mot de passe" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            <button type="submit" class="w-full py-4 bg-suptech-blue text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all">Créer mon compte</button>
+          </form>
+        </div>
+
+        <!-- STUDENT CHOICE: CREATE OR LOGIN -->
+        <div id="step-student-choice" class="hidden">
+          <button onclick="showStep('step-category')" class="text-suptech-teal font-bold text-sm mb-6 flex items-center gap-2 hover:underline">← Retour</button>
+          <h2 class="text-2xl font-bold text-slate-800 mb-8">Étudiant</h2>
+          <div class="space-y-5">
+            <button onclick="showStep('step-student-register')" class="w-full flex items-center gap-6 p-6 rounded-3xl bg-suptech-teal text-white shadow-xl shadow-teal-900/10 hover:shadow-2xl transition-all">
+              <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-3xl">✏️</div>
+              <div class="text-left"><span class="block text-xl font-bold">Créer un compte</span><span class="text-emerald-50 text-sm">Inscrivez-vous</span></div>
+            </button>
+            <button onclick="showStep('step-student-login')" class="w-full flex items-center gap-6 p-6 rounded-3xl bg-suptech-blue text-white shadow-xl shadow-blue-900/10 hover:shadow-2xl transition-all">
+              <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-3xl">🔓</div>
+              <div class="text-left"><span class="block text-xl font-bold">Connexion</span><span class="text-blue-100/70 text-sm">Entrer le code de classe</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- STUDENT LOGIN WITH CODE -->
+        <div id="step-student-login" class="hidden">
+          <button onclick="showStep('step-student-choice')" class="text-suptech-blue font-bold text-sm mb-6 flex items-center gap-2 hover:underline">← Retour</button>
+          <h2 class="text-2xl font-bold text-slate-800 mb-6">Entrer le code de classe</h2>
+          <form id="student-login-form" class="space-y-4">
+            <div class="text-center mb-4">
+              <p class="text-slate-600 text-sm">Veuillez entrer votre code de classe fourni par votre professeur</p>
+            </div>
+            <input type="text" id="login-class-code" name="class-code" placeholder="Ex: SUP-1234" required maxlength="8" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20 uppercase text-center text-2xl font-black tracking-widest" style="letter-spacing: 3px;">
+            <input type="text" id="login-student-name" name="name" placeholder="Votre nom complet" required class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            <input type="email" id="login-student-email" name="email" placeholder="Votre email" required class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-blue/20">
+            <button type="submit" class="w-full py-4 bg-suptech-blue text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all">Continuer</button>
+          </form>
+        </div>
+
+        <!-- STUDENT REGISTRATION -->
+        <div id="step-student-register" class="hidden">
+          <button onclick="showStep('step-student-choice')" class="text-suptech-teal font-bold text-sm mb-6 flex items-center gap-2 hover:underline">← Retour</button>
+          <h2 class="text-2xl font-bold text-slate-800 mb-6">Créer un compte Étudiant</h2>
+          <form id="student-form" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+            <div class="grid grid-cols-2 gap-4">
+              <input type="text" id="student-firstname" name="firstname" required placeholder="Prénom" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+              <input type="text" id="student-lastname" name="lastname" required placeholder="Nom" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+            </div>
+            <input type="number" id="student-age" name="age" required placeholder="Âge" min="15" max="60" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+            <input type="email" id="student-email" name="email" required placeholder="Email" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+            <input type="password" id="student-password" name="password" required placeholder="Mot de passe" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+            
+            <select id="student-filiere" name="filiere" required class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+              <option value="">Sélectionnez votre filière</option>
+              <option value="prep">Classes Préparatoires</option>
+              <option value="licence">Licence</option>
+              <option value="ingenieur">Cycle d'Ingénieur</option>
+            </select>
+            
+            <select id="student-class" name="classe" required class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+              <option value="">Sélectionnez votre classe</option>
+            </select>
+            
+            <select id="student-specialite" name="specialite" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:ring-2 ring-suptech-teal/20">
+              <option value="">Sélectionnez votre spécialité (si applicable)</option>
+            </select>
+            
+            <button type="submit" class="w-full py-4 bg-suptech-teal text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all">Créer mon compte</button>
+          </form>
+        </div>
+
+        <!-- TEACHER SUCCESS -->
+        <div id="step-teacher-success" class="hidden text-center">
+          <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✓</div>
+          <h3 class="text-2xl font-bold text-slate-800 mb-2">Compte validé !</h3>
+          <p class="text-slate-500 mb-2 text-sm">Bienvenue <span id="teacher-success-name" class="font-bold text-suptech-blue"></span></p>
+          <p class="text-slate-500 mb-6 text-sm">Votre code de classe: <span id="teacher-success-code" class="font-black text-2xl text-suptech-blue"></span></p>
+          <button onclick="goToDashboard('teacher')" class="w-full py-4 bg-suptech-blue text-white rounded-xl font-bold hover:shadow-lg transition-all">Aller au tableau de bord</button>
+        </div>
+
+        <!-- STUDENT SUCCESS -->
+        <div id="step-student-success" class="hidden text-center">
+          <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✓</div>
+          <h3 class="text-2xl font-bold text-slate-800 mb-2">Compte créé avec succès !</h3>
+          <p class="text-slate-500 mb-6 text-sm">Bienvenue <span id="student-success-name" class="font-bold text-suptech-teal"></span></p>
+          <button onclick="goToDashboard('student')" class="w-full py-4 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Aller au tableau de bord</button>
+        </div>
+
+        <!-- STUDENT LOGIN SUCCESS -->
+        <div id="step-student-login-success" class="hidden text-center">
+          <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✓</div>
+          <h3 class="text-2xl font-bold text-slate-800 mb-2">Connexion réussie !</h3>
+          <p class="text-slate-500 mb-2 text-sm">Bienvenue <span id="student-login-success-name" class="font-bold text-suptech-teal"></span></p>
+          <p class="text-slate-500 mb-6 text-sm">Classe: <span id="student-login-success-class" class="font-bold text-suptech-blue"></span></p>
+          <button onclick="goToDashboard('student')" class="w-full py-4 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Aller au tableau de bord</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER DASHBOARD -->
+  <div id="teacher-dashboard" class="hidden w-full min-h-screen bg-slate-100">
+    <div class="flex h-screen">
+      <!-- SIDEBAR -->
+      <aside class="w-64 bg-white border-r border-slate-100 p-8 hidden md:flex flex-col shadow-lg">
+        <div class="w-32 mb-10">
+          <div class="text-4xl font-black text-suptech-blue mb-2">📚</div>
+          <h1 class="text-lg font-black text-suptech-blue">E-Suptech</h1>
+        </div>
+        <nav class="space-y-2 flex-1">
+          <button onclick="switchTab('teacher-overview')" class="w-full flex items-center gap-3 p-3 rounded-xl bg-suptech-blue text-white font-bold transition-all hover:shadow-md">
+            <span>📊</span> Aperçu
+          </button>
+          <button onclick="switchTab('teacher-classes')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>👥</span> Mes Classes
+          </button>
+          <button onclick="switchTab('teacher-resources')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>📁</span> Ressources
+          </button>
+          <button onclick="switchTab('teacher-students')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>📋</span> Étudiants
+          </button>
+        </nav>
+        <button onclick="logout()" class="text-red-500 font-bold p-3 hover:bg-red-50 rounded-xl w-full text-left">🚪 Déconnexion</button>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 p-6 md:p-12 overflow-y-auto">
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-10">
+          <div>
+            <h1 class="text-3xl font-black text-slate-800">Bonjour, <span id="teacher-name" class="text-suptech-blue">Professeur</span>!</h1>
+            <p class="text-slate-500 text-sm mt-2">Gérez vos classes et ressources pédagogiques</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-suptech-blue flex items-center justify-center text-white font-bold text-lg">👨‍🏫</div>
+        </header>
+
+        <!-- TEACHER OVERVIEW TAB -->
+        <div id="teacher-overview" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">CLASSES</h3>
+              <p class="text-4xl font-black text-suptech-blue" id="teacher-class-count">0</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 border border-teal-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">ÉTUDIANTS</h3>
+              <p class="text-4xl font-black text-suptech-teal" id="teacher-student-count">0</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">RESSOURCES</h3>
+              <p class="text-4xl font-black text-purple-600" id="teacher-resource-count">0</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Actions Rapides</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button onclick="switchTab('teacher-classes')" class="p-4 bg-suptech-blue/10 border border-suptech-blue/20 rounded-xl hover:bg-suptech-blue/20 transition-all">
+                <div class="text-2xl mb-2">➕</div>
+                <p class="font-bold text-suptech-blue">Créer une classe</p>
+              </button>
+              <button onclick="switchTab('teacher-resources')" class="p-4 bg-suptech-teal/10 border border-suptech-teal/20 rounded-xl hover:bg-suptech-teal/20 transition-all">
+                <div class="text-2xl mb-2">📤</div>
+                <p class="font-bold text-suptech-teal">Ajouter ressource</p>
+              </button>
+              <button onclick="switchTab('teacher-students')" class="p-4 bg-purple-500/10 border border-purple-500/20 rounded-xl hover:bg-purple-500/20 transition-all">
+                <div class="text-2xl mb-2">👥</div>
+                <p class="font-bold text-purple-600">Voir étudiants</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEACHER CLASSES TAB -->
+        <div id="teacher-classes" class="hidden space-y-6">
+          <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-slate-800">Mes Classes</h2>
+            <button onclick="openCreateClassModal()" class="bg-suptech-blue text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all">+ Nouvelle Classe</button>
+          </div>
+
+          <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Classes will be populated here -->
+          </div>
+        </div>
+
+        <!-- TEACHER RESOURCES TAB -->
+        <div id="teacher-resources" class="hidden space-y-6">
+          <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-slate-800">Mes Ressources</h2>
+            <button onclick="document.getElementById('teacher-file-upload').click()" class="bg-suptech-teal text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all">+ Ajouter Ressource</button>
+            <input type="file" id="teacher-file-upload" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" onchange="handleTeacherFileUpload(event)">
+          </div>
+
+          <div id="teacher-resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Resources will be populated here -->
+          </div>
+        </div>
+
+        <!-- TEACHER STUDENTS TAB -->
+        <div id="teacher-students" class="hidden space-y-6">
+          <h2 class="text-2xl font-bold text-slate-800">Étudiants Inscrits</h2>
+          
+          <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-slate-600 text-sm font-bold uppercase border-b border-slate-100">
+                <tr>
+                  <th class="p-4">Nom</th>
+                  <th class="p-4">Email</th>
+                  <th class="p-4">Classe</th>
+                  <th class="p-4">Date d'adhésion</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-students-table" class="text-slate-700">
+                <!-- Students will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- STUDENT DASHBOARD -->
+  <div id="student-dashboard" class="hidden w-full min-h-screen bg-slate-100">
+    <div class="flex h-screen">
+      <!-- SIDEBAR -->
+      <aside class="w-64 bg-white border-r border-slate-100 p-8 hidden md:flex flex-col shadow-lg overflow-y-auto">
+        <div class="w-32 mb-10">
+          <div class="text-4xl font-black text-suptech-teal mb-2">📚</div>
+          <h1 class="text-lg font-black text-suptech-teal">E-Suptech</h1>
+        </div>
+        <nav class="space-y-2 flex-1">
+          <button onclick="switchTab('student-overview')" class="w-full flex items-center gap-3 p-3 rounded-xl bg-suptech-teal text-white font-bold transition-all hover:shadow-md">
+            <span>📊</span> Aperçu
+          </button>
+          <button onclick="switchTab('student-classes')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>📚</span> Mes Cours
+          </button>
+          <button onclick="switchTab('student-resources')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>📁</span> Ressources
+          </button>
+          <button onclick="switchTab('student-quizzes')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>❓</span> Quizzes
+          </button>
+          <button onclick="switchTab('student-todolist')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>✓</span> Tâches
+          </button>
+          <button onclick="switchTab('student-pomodoro')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>🍅</span> Pomodoro
+          </button>
+          <button onclick="switchTab('student-profile')" class="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+            <span>👨‍🎓</span> Profil
+          </button>
+        </nav>
+        <button onclick="logout()" class="text-red-500 font-bold p-3 hover:bg-red-50 rounded-xl w-full text-left">🚪 Déconnexion</button>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 p-6 md:p-12 overflow-y-auto">
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-10">
+          <div>
+            <h1 class="text-3xl font-black text-slate-800">Bonjour, <span id="student-name" class="text-suptech-teal">Étudiant</span>!</h1>
+            <p class="text-slate-500 text-sm mt-2" id="student-filiere-display">Filière: --</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-suptech-teal flex items-center justify-center text-white font-bold text-lg cursor-pointer hover:shadow-lg transition-all" onclick="switchTab('student-profile')">👨‍🎓</div>
+        </header>
+
+        <!-- STUDENT OVERVIEW TAB -->
+        <div id="student-overview" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 border border-teal-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">COURS INSCRITS</h3>
+              <p class="text-4xl font-black text-suptech-teal" id="student-enrolled-count">0</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">RESSOURCES</h3>
+              <p class="text-4xl font-black text-purple-600" id="student-resource-count">0</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200">
+              <h3 class="text-xs font-bold text-slate-600 uppercase mb-2">TÂCHES</h3>
+              <p class="text-4xl font-black text-orange-600" id="student-todo-count">0</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Actions Rapides</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button onclick="switchTab('student-classes')" class="p-4 bg-suptech-teal/10 border border-suptech-teal/20 rounded-xl hover:bg-suptech-teal/20 transition-all">
+                <div class="text-2xl mb-2">📚</div>
+                <p class="font-bold text-suptech-teal">Mes cours</p>
+              </button>
+              <button onclick="switchTab('student-resources')" class="p-4 bg-purple-500/10 border border-purple-500/20 rounded-xl hover:bg-purple-500/20 transition-all">
+                <div class="text-2xl mb-2">📤</div>
+                <p class="font-bold text-purple-600">Partager ressource</p>
+              </button>
+              <button onclick="switchTab('student-quizzes')" class="p-4 bg-orange-500/10 border border-orange-500/20 rounded-xl hover:bg-orange-500/20 transition-all">
+                <div class="text-2xl mb-2">❓</div>
+                <p class="font-bold text-orange-600">Quizzes</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT CLASSES TAB -->
+        <div id="student-classes" class="hidden space-y-6">
+          <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-slate-800">Mes Cours</h2>
+            <button onclick="openJoinClassModal()" class="bg-suptech-teal text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all">+ Rejoindre un cours</button>
+          </div>
+
+          <div id="student-enrolled-classes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Enrolled classes will be shown here -->
+          </div>
+        </div>
+
+        <!-- STUDENT RESOURCES TAB -->
+        <div id="student-resources" class="hidden space-y-6">
+          <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-slate-800">Ressources</h2>
+            <button onclick="document.getElementById('student-file-upload').click()" class="bg-suptech-teal text-white px-6 py-3 rounded-xl font-bold hover:shadow-lg transition-all">+ Partager une ressource</button>
+            <input type="file" id="student-file-upload" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png,.txt" onchange="handleStudentFileUpload(event)">
+          </div>
+
+          <div id="student-resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Resources will be shown here -->
+          </div>
+        </div>
+
+        <!-- STUDENT QUIZZES TAB - FIXED -->
+        <div id="student-quizzes" class="hidden space-y-6">
+          <h2 class="text-2xl font-bold text-slate-800 mb-6">Quizzes Disponibles</h2>
+          
+          <div id="student-quizzes-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Quizzes will be shown here -->
+          </div>
+
+          <div id="quiz-player" class="hidden bg-white rounded-2xl p-8 border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <h3 id="quiz-title" class="text-2xl font-bold text-slate-800"></h3>
+              <span id="quiz-progress" class="text-sm font-bold text-slate-600 bg-slate-100 px-4 py-2 rounded-full"></span>
+            </div>
+            
+            <div id="quiz-question-container" class="mb-8">
+              <h4 id="quiz-question" class="text-lg font-bold text-slate-800 mb-6"></h4>
+              <div id="quiz-options" class="space-y-3">
+                <!-- Options will be generated here -->
+              </div>
+            </div>
+
+            <div class="flex gap-4">
+              <button onclick="previousQuizQuestion()" class="px-6 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">← Précédent</button>
+              <button id="quiz-submit-btn" onclick="nextQuizQuestion()" class="flex-1 px-6 py-3 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Suivant</button>
+            </div>
+          </div>
+
+          <div id="quiz-results" class="hidden bg-white rounded-2xl p-8 border border-slate-100 shadow-sm">
+            <h3 class="text-2xl font-bold text-slate-800 mb-4">Résultats du Quiz</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div class="p-6 bg-teal-50 rounded-xl">
+                <p class="text-slate-600 text-sm font-bold uppercase mb-2">Score</p>
+                <p id="quiz-score-display" class="text-4xl font-black text-suptech-teal">0%</p>
+              </div>
+              <div class="p-6 bg-green-50 rounded-xl">
+                <p class="text-slate-600 text-sm font-bold uppercase mb-2">Correct</p>
+                <p id="quiz-correct-count" class="text-4xl font-black text-green-600">0</p>
+              </div>
+              <div class="p-6 bg-red-50 rounded-xl">
+                <p class="text-slate-600 text-sm font-bold uppercase mb-2">Incorrect</p>
+                <p id="quiz-incorrect-count" class="text-4xl font-black text-red-600">0</p>
+              </div>
+            </div>
+
+            <div id="quiz-review" class="space-y-4 mb-8 max-h-64 overflow-y-auto">
+              <!-- Review will be shown here -->
+            </div>
+
+            <button onclick="backToQuizzes()" class="w-full px-6 py-3 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Retour aux quizzes</button>
+          </div>
+        </div>
+
+        <!-- STUDENT TO-DO LIST TAB -->
+        <div id="student-todolist" class="hidden space-y-6">
+          <h2 class="text-2xl font-bold text-slate-800">Ma Liste de Tâches</h2>
+          
+          <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+            <div class="flex gap-3 mb-6">
+              <input type="text" id="todo-input" placeholder="Ajouter une nouvelle tâche..." class="flex-1 p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-teal/20">
+              <button onclick="addTodoTask()" class="px-6 py-4 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Ajouter</button>
+            </div>
+
+            <div id="todo-list" class="space-y-3">
+              <!-- To-do items will be populated here -->
+            </div>
+          </div>
+
+          <div id="todo-stats" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <h3 class="text-slate-600 text-sm font-bold uppercase mb-2">TOTAL TÂCHES</h3>
+              <p class="text-3xl font-black text-suptech-teal" id="todo-total">0</p>
+            </div>
+            <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <h3 class="text-slate-600 text-sm font-bold uppercase mb-2">COMPLÉTÉES</h3>
+              <p class="text-3xl font-black text-green-600" id="todo-completed">0</p>
+            </div>
+            <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <h3 class="text-slate-600 text-sm font-bold uppercase mb-2">EN ATTENTE</h3>
+              <p class="text-3xl font-black text-orange-600" id="todo-pending">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT POMODORO TAB -->
+        <div id="student-pomodoro" class="hidden space-y-6">
+          <h2 class="text-2xl font-bold text-slate-800">Technique Pomodoro</h2>
+          
+          <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm">
+            <div class="text-center mb-8">
+              <div class="timer-display" id="pomodoro-display">25:00</div>
+              <p class="text-slate-600 mt-4 font-semibold" id="pomodoro-label">Prêt à vous concentrer?</p>
+            </div>
+
+            <div class="flex gap-4 justify-center mb-8">
+              <button onclick="startPomodoro()" id="pomodoro-start-btn" class="px-8 py-4 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">▶ Démarrer</button>
+              <button onclick="pausePomodoro()" id="pomodoro-pause-btn" class="px-8 py-4 bg-slate-300 text-slate-700 rounded-xl font-bold hover:bg-slate-400 transition-all" disabled>⏸ Pause</button>
+              <button onclick="resetPomodoro()" class="px-8 py-4 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">↻ Réinitialiser</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+              <div>
+                <label class="text-sm font-bold text-slate-600 mb-2 block">Travail (min)</label>
+                <input type="number" id="pomodoro-work" value="25" min="1" max="60" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20">
+              </div>
+              <div>
+                <label class="text-sm font-bold text-slate-600 mb-2 block">Pause (min)</label>
+                <input type="number" id="pomodoro-break" value="5" min="1" max="30" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20">
+              </div>
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-xl">
+              <h4 class="font-bold text-slate-800 mb-3">📊 Statistiques</h4>
+              <div class="grid grid-cols-3 gap-4">
+                <div>
+                  <p class="text-sm text-slate-600">Sessions</p>
+                  <p class="text-2xl font-black text-suptech-teal" id="pomodoro-sessions">0</p>
+                </div>
+                <div>
+                  <p class="text-sm text-slate-600">Temps travail</p>
+                  <p class="text-2xl font-black text-suptech-teal" id="pomodoro-work-time">0h</p>
+                </div>
+                <div>
+                  <p class="text-sm text-slate-600">Pauses</p>
+                  <p class="text-2xl font-black text-suptech-teal" id="pomodoro-break-time">0h</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT PROFILE TAB -->
+        <div id="student-profile" class="hidden space-y-6">
+          <h2 class="text-2xl font-bold text-slate-800">Mon Profil Professionnel</h2>
+          
+          <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-6 mb-8">
+              <div class="w-20 h-20 rounded-full bg-suptech-teal flex items-center justify-center text-white font-bold text-3xl">👨‍🎓</div>
+              <div>
+                <h3 class="text-2xl font-bold text-slate-800" id="profile-fullname">Prénom Nom</h3>
+                <p class="text-slate-600" id="profile-filiere">Filière: --</p>
+                <p class="text-slate-600" id="profile-email">Email: --</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="text-lg font-bold text-slate-800 mb-4">Informations Personnelles</h4>
+                <div class="space-y-3">
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Prénom</label>
+                    <input type="text" id="profile-firstname" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Nom</label>
+                    <input type="text" id="profile-lastname" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Email</label>
+                    <input type="email" id="profile-email-input" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-lg font-bold text-slate-800 mb-4">Informations Académiques</h4>
+                <div class="space-y-3">
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Filière</label>
+                    <input type="text" id="profile-filiere-input" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Spécialité</label>
+                    <input type="text" id="profile-specialite" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                  <div>
+                    <label class="text-sm font-bold text-slate-600">Classe</label>
+                    <input type="text" id="profile-classe" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:ring-2 ring-suptech-teal/20" readonly>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <h4 class="text-lg font-bold text-slate-800 mb-4">Statistiques</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-4 bg-teal-50 rounded-xl text-center">
+                  <p class="text-2xl font-black text-suptech-teal" id="profile-courses-count">0</p>
+                  <p class="text-sm text-slate-600">Cours inscrits</p>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-xl text-center">
+                  <p class="text-2xl font-black text-purple-600" id="profile-resources-count">0</p>
+                  <p class="text-sm text-slate-600">Ressources partagées</p>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-xl text-center">
+                  <p class="text-2xl font-black text-orange-600" id="profile-quizzes-count">0</p>
+                  <p class="text-sm text-slate-600">Quizzes complétés</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-xl text-center">
+                  <p class="text-2xl font-black text-green-600" id="profile-todos-count">0</p>
+                  <p class="text-sm text-slate-600">Tâches terminées</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  
+  <!-- CREATE CLASS MODAL -->
+  <div id="create-class-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-xl animate-fade-in">
+      <h3 class="text-2xl font-bold text-slate-800 mb-6">Créer une Nouvelle Classe</h3>
+      <form id="create-class-form" onsubmit="createClass(event)" class="space-y-4">
+        <input type="text" id="class-name" placeholder="Nom de la classe" required class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-blue/20">
+        <select id="class-level" required class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-blue/20">
+          <option value="">Sélectionnez le niveau</option>
+          <option value="prep1">Classes Préparatoires - 1ère année</option>
+          <option value="prep2">Classes Préparatoires - 2e année</option>
+          <option value="licence1">Licence - 1ère année</option>
+          <option value="licence2">Licence - 2e année</option>
+          <option value="licence3">Licence - 3e année</option>
+          <option value="ingenieur1">Cycle d'Ingénieur - 1ère année</option>
+          <option value="ingenieur2">Cycle d'Ingénieur - 2e année</option>
+          <option value="ingenieur3">Cycle d'Ingénieur - 3e année</option>
+        </select>
+        <select id="class-specialite" class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-blue/20">
+          <option value="">Spécialité (optionnel)</option>
+          <option value="LIDES">LIDES</option>
+          <option value="LSGH">LSGH</option>
+          <option value="LMM">LMM</option>
+          <option value="genie_digital">Génie Digital</option>
+          <option value="genie_environment">Génie Environment</option>
+          <option value="genie_biomedicale">Génie Biomédical</option>
+        </select>
+        <textarea id="class-description" placeholder="Description de la classe" rows="3" class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-blue/20"></textarea>
+        <div class="flex gap-3 pt-4">
+          <button type="button" onclick="closeModal('create-class-modal')" class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">Annuler</button>
+          <button type="submit" class="flex-1 px-4 py-3 bg-suptech-blue text-white rounded-xl font-bold hover:shadow-lg transition-all">Créer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JOIN CLASS MODAL -->
+  <div id="join-class-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-xl animate-fade-in">
+      <h3 class="text-2xl font-bold text-slate-800 mb-6">Rejoindre un Cours</h3>
+      <form id="join-class-form" onsubmit="joinClass(event)" class="space-y-4">
+        <input type="text" id="class-code-input" placeholder="Code de classe (ex: SUP-1234)" required maxlength="8" class="w-full p-4 border border-slate-200 rounded-xl outline-none focus:ring-2 ring-suptech-teal/20 uppercase text-center text-lg font-bold" style="letter-spacing: 2px;">
+        <div class="flex gap-3 pt-4">
+          <button type="button" onclick="closeModal('join-class-modal')" class="flex-1 px-4 py-3 bg-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-300 transition-all">Annuler</button>
+          <button type="submit" class="flex-1 px-4 py-3 bg-suptech-teal text-white rounded-xl font-bold hover:shadow-lg transition-all">Rejoindre</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    // ============== DATA STORAGE ==============
+    let appData = {
+      currentUser: null,
+      teachers: [],
+      students: [],
+      classes: [],
+      resources: [],
+      quizzes: [],
+      todos: [],
+      pomodoro: {
+        sessions: 0,
+        workTime: 0,
+        breakTime: 0
+      }
+    };
+
+    // Load data from localStorage on page load
+    window.addEventListener('load', () => {
+      const savedData = localStorage.getItem('appData');
+      if (savedData) {
+        try {
+          appData = JSON.parse(savedData);
+        } catch (e) {
+          console.log('Error loading saved data');
+        }
+      }
+    });
+
+    // ============== AUTHENTICATION ==============
+    document.getElementById('btn-teacher').addEventListener('click', function() {
+      showStep('step-teacher-register');
+    });
+
+    document.getElementById('btn-student').addEventListener('click', function() {
+      showStep('step-student-choice');
+    });
+
+    document.getElementById('teacher-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const firstname = document.getElementById('teacher-firstname').value.trim();
+      const lastname = document.getElementById('teacher-lastname').value.trim();
+      const email = document.getElementById('teacher-email').value.trim();
+      const password = document.getElementById('teacher-password').value;
+      const confirmPassword = document.getElementById('teacher-password-confirm').value;
+
+      if (password !== confirmPassword) {
+        alert('Les mots de passe ne correspondent pas!');
+        return;
+      }
+
+      if (password.length < 6) {
+        alert('Le mot de passe doit contenir au moins 6 caractères!');
+        return;
+      }
+
+      const classCode = 'SUP-' + Math.floor(1000 + Math.random() * 9000);
+
+      const teacher = {
+        id: Date.now(),
+        firstname,
+        lastname,
+        email,
+        password,
+        classCode,
+        classes: [],
+        students: []
+      };
+
+      appData.teachers.push(teacher);
+      appData.currentUser = { ...teacher, type: 'teacher' };
+      
+      document.getElementById('teacher-success-name').textContent = `${firstname} ${lastname}`;
+      document.getElementById('teacher-success-code').textContent = classCode;
+      
+      localStorage.setItem('appData', JSON.stringify(appData));
+      showStep('step-teacher-success');
+    });
+
+    // Student Login with Code
+    document.getElementById('student-login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const code = document.getElementById('login-class-code').value.toUpperCase().trim();
+      const name = document.getElementById('login-student-name').value.trim();
+      const email = document.getElementById('login-student-email').value.trim();
+
+      const targetClass = appData.classes.find(c => c.code === code);
+      
+      if (!targetClass) {
+        alert('Code de classe invalide!');
+        return;
+      }
+
+      // Create quick student profile
+      const student = {
+        id: Date.now(),
+        firstname: name.split(' ')[0],
+        lastname: name.split(' ').slice(1).join(' ') || 'Étudiant',
+        email,
+        password: '',
+        filiere: 'général',
+        classe: code,
+        specialite: '',
+        enrolledClasses: [targetClass.id],
+        submittedResources: [],
+        completedQuizzes: [],
+        quickLogin: true
+      };
+
+      appData.students.push(student);
+      targetClass.students.push(student.id);
+      appData.currentUser = { ...student, type: 'student' };
+
+      document.getElementById('student-login-success-name').textContent = name;
+      document.getElementById('student-login-success-class').textContent = targetClass.name;
+      
+      localStorage.setItem('appData', JSON.stringify(appData));
+      showStep('step-student-login-success');
+    });
+
+    document.getElementById('student-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const firstname = document.getElementById('student-firstname').value.trim();
+      const lastname = document.getElementById('student-lastname').value.trim();
+      const age = document.getElementById('student-age').value;
+      const email = document.getElementById('student-email').value.trim();
+      const password = document.getElementById('student-password').value;
+      const filiere = document.getElementById('student-filiere').value;
+      const classe = document.getElementById('student-class').value;
+      const specialite = document.getElementById('student-specialite').value;
+
+      if (!filiere || !classe) {
+        alert('Veuillez sélectionner votre filière et classe!');
+        return;
+      }
+
+      if (password.length < 6) {
+        alert('Le mot de passe doit contenir au moins 6 caractères!');
+        return;
+      }
+
+      const student = {
+        id: Date.now(),
+        firstname,
+        lastname,
+        age,
+        email,
+        password,
+        filiere,
+        classe,
+        specialite,
+        enrolledClasses: [],
+        submittedResources: [],
+        completedQuizzes: []
+      };
+
+      appData.students.push(student);
+      appData.currentUser = { ...student, type: 'student' };
+
+      document.getElementById('student-success-name').textContent = `${firstname} ${lastname}`;
+      
+      localStorage.setItem('appData', JSON.stringify(appData));
+      showStep('step-student-success');
+    });
+
+    // ============== FILIERE AND CLASS SELECTION ==============
+    document.getElementById('student-filiere').addEventListener('change', function() {
+      updateClassOptions();
+      updateSpecialiteOptions();
+    });
+
+    function updateClassOptions() {
+      const filiere = document.getElementById('student-filiere').value;
+      const classSelect = document.getElementById('student-class');
+      classSelect.innerHTML = '<option value="">Sélectionnez votre classe</option>';
+
+      let options = [];
+      if (filiere === 'prep') {
+        options = [
+          { value: 'prep1', text: '1ère année' },
+          { value: 'prep2', text: '2e année' }
+        ];
+      } else if (filiere === 'licence') {
+        options = [
+          { value: 'licence1', text: '1ère année' },
+          { value: 'licence2', text: '2e année' },
+          { value: 'licence3', text: '3e année' }
+        ];
+      } else if (filiere === 'ingenieur') {
+        options = [
+          { value: 'ingenieur1', text: '1ère année' },
+          { value: 'ingenieur2', text: '2e année' },
+          { value: 'ingenieur3', text: '3e année' }
+        ];
+      }
+
+      options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.text;
+        classSelect.appendChild(option);
+      });
+    }
+
+    function updateSpecialiteOptions() {
+      const filiere = document.getElementById('student-filiere').value;
+      const specialiteSelect = document.getElementById('student-specialite');
+      specialiteSelect.innerHTML = '<option value="">Sélectionnez votre spécialité (si applicable)</option>';
+
+      let options = [];
+      if (filiere === 'licence') {
+        options = [
+          { value: 'LIDES', text: 'LIDES' },
+          { value: 'LSGH', text: 'LSGH' },
+          { value: 'LMM', text: 'LMM' }
+        ];
+      } else if (filiere === 'ingenieur') {
+        options = [
+          { value: 'genie_digital', text: 'Génie Digital' },
+          { value: 'genie_environment', text: 'Génie Environment' },
+          { value: 'genie_biomedicale', text: 'Génie Biomédical' }
+        ];
+      }
+
+      options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.text;
+        specialiteSelect.appendChild(option);
+      });
+    }
+
+    // ============== NAVIGATION ==============
+    function showStep(stepId) {
+      const steps = ['step-category', 'step-teacher-register', 'step-student-choice', 'step-student-register', 'step-student-login', 'step-teacher-success', 'step-student-success', 'step-student-login-success'];
+      steps.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.classList.add('hidden');
+        }
+      });
+      const targetStep = document.getElementById(stepId);
+      if (targetStep) {
+        targetStep.classList.remove('hidden');
+      }
+    }
+
+    function goToDashboard(userType) {
+      document.getElementById('auth-container').classList.add('hidden');
+      
+      if (userType === 'teacher') {
+        document.getElementById('teacher-dashboard').classList.remove('hidden');
+        const name = `${appData.currentUser.firstname} ${appData.currentUser.lastname}`;
+        document.getElementById('teacher-name').textContent = name;
+        switchTab('teacher-overview');
+        updateTeacherStats();
+      } else if (userType === 'student') {
+        document.getElementById('student-dashboard').classList.remove('hidden');
+        const name = `${appData.currentUser.firstname} ${appData.currentUser.lastname}`;
+        document.getElementById('student-name').textContent = name;
+        const filiereText = {
+          'prep': 'Classes Préparatoires',
+          'licence': 'Licence',
+          'ingenieur': 'Cycle d\'Ingénieur',
+          'général': 'Accès Général'
+        };
+        document.getElementById('student-filiere-display').textContent = `Filière: ${filiereText[appData.currentUser.filiere] || appData.currentUser.filiere}`;
+        switchTab('student-overview');
+        updateStudentStats();
+      }
+    }
+
+    function switchTab(tabName) {
+      // Hide all teacher tabs
+      ['teacher-overview', 'teacher-classes', 'teacher-resources', 'teacher-students'].forEach(tab => {
+        const element = document.getElementById(tab);
+        if (element) element.classList.add('hidden');
+      });
+      
+      // Hide all student tabs
+      ['student-overview', 'student-classes', 'student-resources', 'student-quizzes', 'student-todolist', 'student-pomodoro', 'student-profile'].forEach(tab => {
+        const element = document.getElementById(tab);
+        if (element) element.classList.add('hidden');
+      });
+
+      // Hide quiz-related elements
+      const quizzesList = document.getElementById('student-quizzes-list');
+      const quizPlayer = document.getElementById('quiz-player');
+      const quizResults = document.getElementById('quiz-results');
+      if (quizzesList) quizzesList.classList.remove('hidden');
+      if (quizPlayer) quizPlayer.classList.add('hidden');
+      if (quizResults) quizResults.classList.add('hidden');
+
+      const targetTab = document.getElementById(tabName);
+      if (targetTab) {
+        targetTab.classList.remove('hidden');
+        
+        // Load data for specific tabs
+        if (tabName === 'student-profile') {
+          loadStudentProfile();
+        }
+      }
+    }
+
+    function logout() {
+      if (confirm('Êtes-vous sûr de vouloir vous déconnecter?')) {
+        appData.currentUser = null;
+        document.getElementById('teacher-dashboard').classList.add('hidden');
+        document.getElementById('student-dashboard').classList.add('hidden');
+        document.getElementById('auth-container').classList.remove('hidden');
+        showStep('step-category');
+        document.getElementById('teacher-form').reset();
+        document.getElementById('student-form').reset();
+        document.getElementById('student-login-form').reset();
+      }
+    }
+
+    // ============== TEACHER FUNCTIONS ==============
+    function openCreateClassModal() {
+      document.getElementById('create-class-modal').classList.remove('hidden');
+    }
+
+    function createClass(e) {
+      e.preventDefault();
+      const name = document.getElementById('class-name').value.trim();
+      const level = document.getElementById('class-level').value;
+      const specialite = document.getElementById('class-specialite').value;
+      const description = document.getElementById('class-description').value.trim();
+      const code = 'SUP-' + Math.floor(1000 + Math.random() * 9000);
+
+      if (!name || !level) {
+        alert('Veuillez remplir tous les champs requis!');
+        return;
+      }
+
+      const newClass = {
+        id: Date.now(),
+        name,
+        level,
+        specialite,
+        description,
+        code,
+        teacherId: appData.currentUser.id,
+        students: [],
+        resources: [],
+        createdAt: new Date().toLocaleDateString('fr-FR')
+      };
+
+      appData.classes.push(newClass);
+      appData.currentUser.classes.push(newClass.id);
+      
+      renderTeacherClasses();
+      closeModal('create-class-modal');
+      document.getElementById('create-class-form').reset();
+      updateTeacherStats();
+      localStorage.setItem('appData', JSON.stringify(appData));
+      alert('Classe créée avec succès! Code: ' + code);
+    }
+
+    function renderTeacherClasses() {
+      const grid = document.getElementById('classes-grid');
+      grid.innerHTML = '';
+
+      const teacherClasses = appData.classes.filter(c => c.teacherId === appData.currentUser.id);
+
+      if (teacherClasses.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-slate-500 text-lg">Vous n\'avez pas encore créé de classe.</p></div>';
+        return;
+      }
+
+      teacherClasses.forEach(cls => {
+        const card = document.createElement('div');
+        card.className = 'p-6 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all';
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">${cls.name}</h3>
+              <p class="text-sm text-slate-500 mt-1">${cls.level}</p>
+            </div>
+            <div class="bg-suptech-blue/10 text-suptech-blue px-3 py-1 rounded-lg text-xs font-bold">${cls.code}</div>
+          </div>
+          <p class="text-slate-600 text-sm mb-4">${cls.description || 'Pas de description'}</p>
+          <div class="flex gap-2 mb-4">
+            <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full">👥 ${cls.students.length} étudiants</span>
+            <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full">📁 ${cls.resources.length} ressources</span>
+          </div>
+          <button onclick="deleteClass(${cls.id})" class="w-full text-red-500 hover:bg-red-50 p-2 rounded-lg text-sm font-bold transition-all">🗑 Supprimer</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function deleteClass(classId) {
+      if (confirm('Êtes-vous sûr de vouloir supprimer cette classe?')) {
+        appData.classes = appData.classes.filter(c => c.id !== classId);
+        appData.currentUser.classes = appData.currentUser.classes.filter(id => id !== classId);
+        renderTeacherClasses();
+        updateTeacherStats();
+        localStorage.setItem('appData', JSON.stringify(appData));
+      }
+    }
+
+    function handleTeacherFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const resource = {
+        id: Date.now(),
+        name: file.name,
+        type: file.type,
+        size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+        uploadedBy: appData.currentUser.id,
+        uploadDate: new Date().toLocaleDateString('fr-FR'),
+        isTeacherResource: true
+      };
+
+      appData.resources.push(resource);
+      renderTeacherResources();
+      updateTeacherStats();
+      event.target.value = '';
+      localStorage.setItem('appData', JSON.stringify(appData));
+    }
+
+    function renderTeacherResources() {
+      const grid = document.getElementById('teacher-resources-grid');
+      grid.innerHTML = '';
+
+      const teacherResources = appData.resources.filter(r => r.uploadedBy === appData.currentUser.id && r.isTeacherResource);
+
+      if (teacherResources.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-slate-500 text-lg">Aucune ressource partagée.</p></div>';
+        return;
+      }
+
+      teacherResources.forEach(resource => {
+        const card = document.createElement('div');
+        card.className = 'resource-card';
+        const icon = getFileIcon(resource.type);
+        card.innerHTML = `
+          <div class="flex items-start justify-between mb-4">
+            <div class="text-3xl">${icon}</div>
+            <button onclick="deleteResource(${resource.id})" class="text-red-500 hover:text-red-700 text-lg">✕</button>
+          </div>
+          <h4 class="font-bold text-slate-800 truncate mb-2">${resource.name}</h4>
+          <p class="text-xs text-slate-500 mb-3">${resource.size}</p>
+          <p class="text-xs text-slate-400">${resource.uploadDate}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTeacherStudents() {
+      const tbody = document.getElementById('teacher-students-table');
+      tbody.innerHTML = '';
+
+      const enrolledStudents = [];
+      appData.classes.forEach(cls => {
+        if (cls.teacherId === appData.currentUser.id) {
+          cls.students.forEach(studentId => {
+            const student = appData.students.find(s => s.id === studentId);
+            if (student && !enrolledStudents.find(s => s.id === studentId)) {
+              enrolledStudents.push({ ...student, className: cls.name });
+            }
+          });
+        }
+      });
+
+      if (enrolledStudents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-8 text-slate-500">Aucun étudiant inscrit</td></tr>';
+        return;
+      }
+
+      enrolledStudents.forEach(student => {
+        const row = document.createElement('tr');
+        row.className = 'border-b border-slate-100 hover:bg-slate-50 transition-all';
+        row.innerHTML = `
+          <td class="p-4 font-semibold text-slate-800">${student.firstname} ${student.lastname}</td>
+          <td class="p-4 text-slate-600">${student.email}</td>
+          <td class="p-4 text-slate-600">${student.className}</td>
+          <td class="p-4 text-slate-500 text-sm">${new Date(student.id).toLocaleDateString('fr-FR')}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function updateTeacherStats() {
+      const teacherClasses = appData.classes.filter(c => c.teacherId === appData.currentUser.id);
+      let totalStudents = 0;
+
+      teacherClasses.forEach(cls => {
+        totalStudents += cls.students.length;
+      });
+
+      document.getElementById('teacher-class-count').textContent = teacherClasses.length;
+      document.getElementById('teacher-student-count').textContent = totalStudents;
+      document.getElementById('teacher-resource-count').textContent = appData.resources.filter(r => r.uploadedBy === appData.currentUser.id && r.isTeacherResource).length;
+
+      renderTeacherClasses();
+      renderTeacherResources();
+      renderTeacherStudents();
+    }
+
+    // ============== STUDENT FUNCTIONS ==============
+    function loadStudentProfile() {
+      const student = appData.currentUser;
+      
+      // Personal info
+      document.getElementById('profile-fullname').textContent = `${student.firstname} ${student.lastname}`;
+      document.getElementById('profile-firstname').value = student.firstname;
+      document.getElementById('profile-lastname').value = student.lastname;
+      document.getElementById('profile-email-input').value = student.email;
+      const filiereText = {
+        'prep': 'Classes Préparatoires',
+        'licence': 'Licence',
+        'ingenieur': 'Cycle d\'Ingénieur',
+        'général': 'Accès Général'
+      };
+      document.getElementById('profile-filiere').textContent = `Filière: ${filiereText[student.filiere] || student.filiere}`;
+      document.getElementById('profile-email').textContent = `Email: ${student.email}`;
+      
+      // Academic info
+      document.getElementById('profile-filiere-input').value = filiereText[student.filiere] || student.filiere;
+      document.getElementById('profile-specialite').value = student.specialite || '';
+      document.getElementById('profile-classe').value = student.classe || '';
+      
+      // Stats
+      const enrolledClasses = appData.classes.filter(c => c.students.includes(student.id));
+      const submittedResources = appData.resources.filter(r => r.studentId === student.id);
+      const completedQuizzes = student.completedQuizzes || [];
+      const userTodos = appData.todos.filter(t => t.userId === student.id);
+      const completedTodos = userTodos.filter(t => t.completed);
+      
+      document.getElementById('profile-courses-count').textContent = enrolledClasses.length;
+      document.getElementById('profile-resources-count').textContent = submittedResources.length;
+      document.getElementById('profile-quizzes-count').textContent = completedQuizzes.length;
+      document.getElementById('profile-todos-count').textContent = completedTodos.length;
+    }
+
+    function openJoinClassModal() {
+      document.getElementById('join-class-modal').classList.remove('hidden');
+    }
+
+    function joinClass(e) {
+      e.preventDefault();
+      const code = document.getElementById('class-code-input').value.toUpperCase().trim();
+      
+      if (!code) {
+        alert('Veuillez entrer un code de classe!');
+        return;
+      }
+
+      const targetClass = appData.classes.find(c => c.code === code);
+      
+      if (!targetClass) {
+        alert('Code de classe invalide!');
+        return;
+      }
+
+      if (targetClass.students.includes(appData.currentUser.id)) {
+        alert('Vous êtes déjà inscrit à ce cours!');
+        return;
+      }
+
+      targetClass.students.push(appData.currentUser.id);
+      appData.currentUser.enrolledClasses.push(targetClass.id);
+
+      renderStudentClasses();
+      closeModal('join-class-modal');
+      document.getElementById('join-class-form').reset();
+      updateStudentStats();
+      localStorage.setItem('appData', JSON.stringify(appData));
+      alert('Vous avez rejoint le cours avec succès!');
+    }
+
+    function renderStudentClasses() {
+      const grid = document.getElementById('student-enrolled-classes');
+      grid.innerHTML = '';
+
+      const enrolledClasses = appData.classes.filter(c => c.students.includes(appData.currentUser.id));
+
+      if (enrolledClasses.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-slate-500 text-lg">Vous n\'êtes inscrit à aucun cours.</p></div>';
+        return;
+      }
+
+      enrolledClasses.forEach(cls => {
+        const teacher = appData.teachers.find(t => t.id === cls.teacherId);
+        const card = document.createElement('div');
+        card.className = 'p-6 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all';
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800 text-lg">${cls.name}</h3>
+              <p class="text-sm text-slate-600 mt-1">👨‍🏫 ${teacher?.firstname || 'Professeur'} ${teacher?.lastname || ''}</p>
+            </div>
+            <div class="bg-suptech-teal/10 text-suptech-teal px-3 py-1 rounded-lg text-xs font-bold">${cls.code}</div>
+          </div>
+          <p class="text-slate-600 text-sm mb-4">${cls.description || 'Pas de description'}</p>
+          <div class="flex gap-2 mb-4">
+            <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full">📚 Niveau: ${cls.level}</span>
+            <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full">📁 ${cls.resources.length} ressources</span>
+          </div>
+          <button onclick="leaveClass(${cls.id})" class="w-full text-red-500 hover:bg-red-50 p-2 rounded-lg text-sm font-bold transition-all">↪ Quitter</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function leaveClass(classId) {
+      if (confirm('Êtes-vous sûr de vouloir quitter ce cours?')) {
+        const targetClass = appData.classes.find(c => c.id === classId);
+        if (targetClass) {
+          targetClass.students = targetClass.students.filter(id => id !== appData.currentUser.id);
+        }
+        appData.currentUser.enrolledClasses = appData.currentUser.enrolledClasses.filter(id => id !== classId);
+        renderStudentClasses();
+        updateStudentStats();
+        localStorage.setItem('appData', JSON.stringify(appData));
+      }
+    }
+
+    function handleStudentFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const resource = {
+        id: Date.now(),
+        name: file.name,
+        type: file.type,
+        size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+        uploadedBy: appData.currentUser.id,
+        uploadDate: new Date().toLocaleDateString('fr-FR'),
+        isTeacherResource: false,
+        uploader: `${appData.currentUser.firstname} ${appData.currentUser.lastname}`
+      };
+
+      appData.resources.push(resource);
+      appData.currentUser.submittedResources.push(resource.id);
+      renderStudentResources();
+      updateStudentStats();
+      event.target.value = '';
+      localStorage.setItem('appData', JSON.stringify(appData));
+      alert('Ressource partagée avec succès!');
+    }
+
+    function renderStudentResources() {
+      const grid = document.getElementById('student-resources-grid');
+      grid.innerHTML = '';
+
+      const allResources = appData.resources;
+
+      if (allResources.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-slate-500 text-lg">Aucune ressource disponible.</p></div>';
+        return;
+      }
+
+      allResources.forEach(resource => {
+        const card = document.createElement('div');
+        card.className = 'resource-card';
+        const icon = getFileIcon(resource.type);
+        const isMine = resource.uploadedBy === appData.currentUser.id;
+        
+        card.innerHTML = `
+          <div class="flex items-start justify-between mb-4">
+            <div class="text-3xl">${icon}</div>
+            ${isMine ? `<button onclick="deleteResource(${resource.id})" class="text-red-500 hover:text-red-700 text-lg">✕</button>` : ''}
+          </div>
+          <h4 class="font-bold text-slate-800 truncate mb-2">${resource.name}</h4>
+          <p class="text-xs text-slate-600 mb-2">${resource.uploader || 'Professeur'}</p>
+          <p class="text-xs text-slate-500 mb-3">${resource.size}</p>
+          <p class="text-xs text-slate-400">${resource.uploadDate}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function deleteResource(resourceId) {
+      if (confirm('Êtes-vous sûr de vouloir supprimer cette ressource?')) {
+        appData.resources = appData.resources.filter(r => r.id !== resourceId);
+        if (appData.currentUser.type === 'teacher') {
+          renderTeacherResources();
+          updateTeacherStats();
+        } else {
+          renderStudentResources();
+          updateStudentStats();
+        }
+        localStorage.setItem('appData', JSON.stringify(appData));
+      }
+    }
+
+    function getFileIcon(fileType) {
+      if (fileType.includes('pdf')) return '📄';
+      if (fileType.includes('word') || fileType.includes('document')) return '📝';
+      if (fileType.includes('sheet') || fileType.includes('excel')) return '📊';
+      if (fileType.includes('presentation') || fileType.includes('powerpoint')) return '📽️';
+      if (fileType.includes('image')) return '🖼️';
+      if (fileType.includes('text')) return '📃';
+      return '📦';
+    }
+
+    // ============== TO-DO LIST ==============
+    function addTodoTask() {
+      const input = document.getElementById('todo-input');
+      const task = input.value.trim();
+
+      if (!task) {
+        alert('Veuillez entrer une tâche!');
+        return;
+      }
+
+      const todo = {
+        id: Date.now(),
+        text: task,
+        completed: false,
+        createdAt: new Date().toLocaleDateString('fr-FR'),
+        userId: appData.currentUser.id
+      };
+
+      appData.todos.push(todo);
+      input.value = '';
+      renderTodos();
+      updateStudentStats();
+      localStorage.setItem('appData', JSON.stringify(appData));
+    }
+
+    function renderTodos() {
+      const container = document.getElementById('todo-list');
+      container.innerHTML = '';
+
+      const userTodos = ap
+      .filter(t => t.userId === appData.currentUser.id);
+
+      if (userTodos.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-slate-500">Aucune tâche. Ajoutez-en une pour commencer!</div>';
+        return;
+      }
+
+      userTodos.forEach(todo => {
+        const item = document.createElement('div');
+        item.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+        item.innerHTML = `
+          <div class="flex items-center gap-3 flex-1">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} 
+                   onchange="toggleTodo(${todo.id})" 
+                   class="w-5 h-5 accent-suptech-teal cursor-pointer">
+            <div>
+              <p class="font-semibold text-slate-800">${todo.text}</p>
+              <p class="text-xs text-slate-500">${todo.createdAt}</p>
+            </div>
+          </div>
+          <button onclick="deleteTodo(${todo.id})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function toggleTodo(todoId) {
+      const todo = appData.todos.find(t => t.id === todoId);
+      if (todo) {
+        todo.completed = !todo.completed;
+        renderTodos();
+        updateStudentStats();
+        localStorage.setItem('appData', JSON.stringify(appData));
+      }
+    }
+
+    function deleteTodo(todoId) {
+      appData.todos = appData.todos.filter(t => t.id !== todoId);
+      renderTodos();
+      updateStudentStats();
+      localStorage.setItem('appData', JSON.stringify(appData));
+    }
+
+    function updateStudentStats() {
+      const enrolledCount = appData.classes.filter(c => c.students.includes(appData.currentUser.id)).length;
+      document.getElementById('student-enrolled-count').textContent = enrolledCount;
+      document.getElementById('student-resource-count').textContent = appData.resources.length;
+
+      const userTodos = appData.todos.filter(t => t.userId === appData.currentUser.id);
+      const completedTodos = userTodos.filter(t => t.completed).length;
+      document.getElementById('student-todo-count').textContent = completedTodos;
+      document.getElementById('todo-total').textContent = userTodos.length;
+      document.getElementById('todo-completed').textContent = completedTodos;
+      document.getElementById('todo-pending').textContent = userTodos.length - completedTodos;
+
+      renderStudentClasses();
+      renderStudentResources();
+      renderTodos();
+      renderStudentQuizzes();
+    }
+
+    // ============== QUIZZES ==============
+    let currentQuiz = null;
+    let currentQuizIndex = 0;
+    let quizAnswers = [];
+
+    function renderStudentQuizzes() {
+      const container = document.getElementById('student-quizzes-list');
+      if (!container) return;
+      
+      container.innerHTML = '';
+
+      const sampleQuizzes = [
+        {
+          id: 1,
+          title: 'Mathématiques - Chapitre 1',
+          questions: [
+            { question: 'Quel est le résultat de 2 + 2?', options: ['3', '4', '5', '6'], correct: 1 },
+            { question: 'Quel est le carré de 5?', options: ['20', '25', '30', '35'], correct: 1 },
+            { question: 'Quel est le double de 10?', options: ['15', '18', '20', '25'], correct: 2 }
+          ],
+          totalQuestions: 3
+        },
+        {
+          id: 2,
+          title: 'Sciences - Biologie Basique',
+          questions: [
+            { question: 'Combien de chromosomes possède un humain?', options: ['23', '46', '92', '100'], correct: 1 },
+            { question: 'Quel est l\'organisme responsable de la photosynthèse?', options: ['Mitochondrie', 'Chloroplaste', 'Noyau', 'Ribosome'], correct: 1 }
+          ],
+          totalQuestions: 2
+        },
+        {
+          id: 3,
+          title: 'Français - Grammaire',
+          questions: [
+            { question: 'Quelle est la forme correcte?', options: ['J\'ai mangé', 'J\'ai manger', 'J\'ai mangeait', 'J\'ai mangais'], correct: 0 },
+            { question: 'Complétez: Elle ... au cinéma?', options: ['va', 'aller', 'allez', 'vont'], correct: 0 }
+          ],
+          totalQuestions: 2
+        }
+      ];
+
+      sampleQuizzes.forEach(quiz => {
+        const card = document.createElement('div');
+        card.className = 'p-6 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all';
+        card.innerHTML = `
+          <h4 class="font-bold text-slate-800 text-lg mb-2">${quiz.title}</h4>
+          <p class="text-sm text-slate-500 mb-4">❓ ${quiz.totalQuestions} questions</p>
+          <button onclick="startQuiz(${quiz.id})" class="w-full px-4 py-3 bg-suptech-teal text-white rounded-lg font-bold hover:shadow-lg transition-all">Commencer le Quiz</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function startQuiz(quizId) {
+      const sampleQuizzes = [
+        {
+          id: 1,
+          title: 'Mathématiques - Chapitre 1',
+          questions: [
+            { question: 'Quel est le résultat de 2 + 2?', options: ['3', '4', '5', '6'], correct: 1 },
+            { question: 'Quel est le carré de 5?', options: ['20', '25', '30', '35'], correct: 1 },
+            { question: 'Quel est le double de 10?', options: ['15', '18', '20', '25'], correct: 2 }
+          ],
+          totalQuestions: 3
+        },
+        {
+          id: 2,
+          title: 'Sciences - Biologie Basique',
+          questions: [
+            { question: 'Combien de chromosomes possède un humain?', options: ['23', '46', '92', '100'], correct: 1 },
+            { question: 'Quel est l\'organisme responsable de la photosynthèse?', options: ['Mitochondrie', 'Chloroplaste', 'Noyau', 'Ribosome'], correct: 1 }
+          ],
+          totalQuestions: 2
+        },
+        {
+          id: 3,
+          title: 'Français - Grammaire',
+          questions: [
+            { question: 'Quelle est la forme correcte?', options: ['J\'ai mangé', 'J\'ai manger', 'J\'ai mangeait', 'J\'ai mangais'], correct: 0 },
+            { question: 'Complétez: Elle ... au cinéma?', options: ['va', 'aller', 'allez', 'vont'], correct: 0 }
+          ],
+          totalQuestions: 2
+        }
+      ];
+
+      currentQuiz = sampleQuizzes.find(q => q.id === quizId);
+      currentQuizIndex = 0;
+      quizAnswers = new Array(currentQuiz.questions.length).fill(-1);
+
+      document.getElementById('student-quizzes-list').classList.add('hidden');
+      document.getElementById('quiz-player').classList.remove('hidden');
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      if (!currentQuiz) return;
+
+      const question = currentQuiz.questions[currentQuizIndex];
+      document.getElementById('quiz-title').textContent = currentQuiz.title;
+      document.getElementById('quiz-progress').textContent = `${currentQuizIndex + 1} / ${currentQuiz.questions.length}`;
+      document.getElementById('quiz-question').textContent = question.question;
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+
+      question.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `quiz-option ${quizAnswers[currentQuizIndex] === index ? 'selected' : ''}`;
+        btn.textContent = option;
+        btn.onclick = () => {
+          document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          quizAnswers[currentQuizIndex] = index;
+        };
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-submit-btn').textContent = 
+        currentQuizIndex === currentQuiz.questions.length - 1 ? '✓ Terminer' : 'Suivant →';
+    }
+
+    function nextQuizQuestion() {
+      if (quizAnswers[currentQuizIndex] === -1) {
+        alert('Veuillez sélectionner une réponse!');
+        return;
+      }
+
+      if (currentQuizIndex < currentQuiz.questions.length - 1) {
+        currentQuizIndex++;
+        renderQuizQuestion();
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function previousQuizQuestion() {
+      if (currentQuizIndex > 0) {
+        currentQuizIndex--;
+        renderQuizQuestion();
+      }
+    }
+
+    function submitQuiz() {
+      let correctCount = 0;
+      const review = [];
+
+      currentQuiz.questions.forEach((q, index) => {
+        const isCorrect = quizAnswers[index] === q.correct;
+        if (isCorrect) correctCount++;
+
+        review.push({
+          question: q.question,
+          userAnswer: q.options[quizAnswers[index]],
+          correctAnswer: q.options[q.correct],
+          isCorrect
+        });
+      });
+
+      const score = Math.round((correctCount / currentQuiz.questions.length) * 100);
+
+      document.getElementById('quiz-player').classList.add('hidden');
+      document.getElementById('quiz-results').classList.remove('hidden');
+      document.getElementById('quiz-score-display').textContent = score + '%';
+      document.getElementById('quiz-correct-count').textContent = correctCount;
+      document.getElementById('quiz-incorrect-count').textContent = currentQuiz.questions.length - correctCount;
+
+      const reviewContainer = document.getElementById('quiz-review');
+      reviewContainer.innerHTML = '';
+
+      review.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = `p-4 rounded-lg border-l-4 ${item.isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`;
+        div.innerHTML = `
+          <p class="font-bold text-slate-800 mb-2">${index + 1}. ${item.question}</p>
+          <p class="text-sm mb-2"><strong>Votre réponse:</strong> ${item.userAnswer} ${item.isCorrect ? '✓' : '✕'}</p>
+          ${!item.isCorrect ? `<p class="text-sm"><strong>Bonne réponse:</strong> ${item.correctAnswer}</p>` : ''}
+        `;
+        reviewContainer.appendChild(div);
+      });
+    }
+
+    function backToQuizzes() {
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('student-quizzes-list').classList.remove('hidden');
+      currentQuiz = null;
+      currentQuizIndex = 0;
+      quizAnswers = [];
+    }
+
+    // ============== POMODORO TIMER ==============
+    let pomodoroState = {
+      isRunning: false,
+      isWorkTime: true,
+      timeRemaining: 25 * 60,
+      totalSessions: 0,
+      totalWorkTime: 0,
+      totalBreakTime: 0,
+      intervalId: null
+    };
+
+    function startPomodoro() {
+      if (pomodoroState.isRunning) return;
+
+      const workMin = parseInt(document.getElementById('pomodoro-work').value);
+      const breakMin = parseInt(document.getElementById('pomodoro-break').value);
+
+      if (pomodoroState.timeRemaining === 0) {
+        pomodoroState.timeRemaining = pomodoroState.isWorkTime ? workMin * 60 : breakMin * 60;
+      }
+
+      pomodoroState.isRunning = true;
+      document.getElementById('pomodoro-start-btn').disabled = true;
+      document.getElementById('pomodoro-pause-btn').disabled = false;
+
+      pomodoroState.intervalId = setInterval(() => {
+        pomodoroState.timeRemaining--;
+
+        if (pomodoroState.timeRemaining <= 0) {
+          playNotification();
+          pomodoroState.isWorkTime = !pomodoroState.isWorkTime;
+
+          if (pomodoroState.isWorkTime) {
+            pomodoroState.totalSessions++;
+            pomodoroState.timeRemaining = workMin * 60;
+          } else {
+            pomodoroState.timeRemaining = breakMin * 60;
+          }
+
+          updatePomodoroDisplay();
+        } else {
+          updatePomodoroDisplay();
+        }
+      }, 1000);
+
+      updatePomodoroDisplay();
+    }
+
+    function pausePomodoro() {
+      pomodoroState.isRunning = false;
+      clearInterval(pomodoroState.intervalId);
+      document.getElementById('pomodoro-start-btn').disabled = false;
+      document.getElementById('pomodoro-pause-btn').disabled = true;
+    }
+
+    function resetPomodoro() {
+      pomodoroState.isRunning = false;
+      clearInterval(pomodoroState.intervalId);
+      pomodoroState.timeRemaining = parseInt(document.getElementById('pomodoro-work').value) * 60;
+      pomodoroState.isWorkTime = true;
+      document.getElementById('pomodoro-start-btn').disabled = false;
+      document.getElementById('pomodoro-pause-btn').disabled = true;
+      updatePomodoroDisplay();
+    }
+
+    function updatePomodoroDisplay() {
+      const minutes = Math.floor(pomodoroState.timeRemaining / 60);
+      const seconds = pomodoroState.timeRemaining % 60;
+      const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      document.getElementById('pomodoro-display').textContent = display;
+
+      const label = pomodoroState.isWorkTime ? 'Concentrez-vous!' : 'Prenez une pause!';
+      document.getElementById('pomodoro-label').textContent = label;
+
+      document.getElementById('pomodoro-sessions').textContent = pomodoroState.totalSessions;
+    }
+
+    function playNotification() {
+      alert(pomodoroState.isWorkTime ? 'Pause terminée! C\'est l\'heure de travailler!' : 'Session de travail terminée! Prenez une pause!');
+    }
+
+    // ============== UTILITY FUNCTIONS ==============
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+  </script>
+
+  <!-- CHAT WIDGET -->
+  <div id="chatbot-widget">
+    <div id="chat-widget-panel" class="chat-widget-panel" aria-hidden="true">
+      <div class="chat-widget-header">
+        <div>
+          <div class="chat-widget-title">AI Study Assistant</div>
+          <div class="chat-widget-subtitle">Smart Study Sync</div>
+        </div>
+        <button type="button" class="chat-widget-close" aria-label="Fermer le chat" onclick="toggleChatWidget()">✕</button>
+      </div>
+      <iframe src="https://smart-study-sync-cute.base44.app" title="Smart Study Sync Chatbot" loading="lazy" class="chat-widget-frame"></iframe>
+    </div>
+
+    <button id="chatbot-toggle" class="chat-toggle-btn" aria-expanded="false" aria-label="Ouvrir le chat" onclick="toggleChatWidget()">
+      <span>💬</span>
+    </button>
+  </div>
+
+  <script>
+    const chatWidgetPanel = document.getElementById('chat-widget-panel');
+    const chatToggleBtn = document.getElementById('chatbot-toggle');
+
+    function toggleChatWidget() {
+      const isOpen = chatWidgetPanel.classList.toggle('open');
+      chatWidgetPanel.setAttribute('aria-hidden', String(!isOpen));
+      chatToggleBtn.setAttribute('aria-expanded', String(isOpen));
+      chatToggleBtn.classList.toggle('active', isOpen);
+    }
+  </script>
+
+</body>
+</html>
